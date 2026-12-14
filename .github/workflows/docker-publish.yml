@@ -21,3 +21,6 @@ jobs:
 
       - name: Workflow test
         run: echo "Workflow manually started"
+
+      - name: Login to ACR
+        run: az acr login --name enterthename
