@@ -59,7 +59,7 @@ jobs:
     env:
       ACR_NAME: enterthename
       IMAGE: enterthename.azurecr.io/dotnovi:v2
-      RESOURCE_GROUP: VUL-HIER-JE-RESOURCE-GROUP-IN
+      RESOURCE_GROUP: rg-bela-talentship-devops-2026-student007-job
       CONTAINER_APP: ca-dotnovi-lab
 
     steps:
