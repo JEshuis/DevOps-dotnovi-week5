@@ -1,0 +1,96 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # --forceExit: src/index.js start de server al bij het importeren,
+      # waardoor Jest anders na de tests blijft wachten en de job hangt
+      - name: Run tests
+        run: npm test -- --forceExit
+
+  # B.1 + B.2: alleen na geslaagde lint en tests, en alleen bij een push naar main
+  publish:
+    needs: [lint, test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      ACR_NAME: enterthename
+      IMAGE: enterthename.azurecr.io/dotnovi:v2
+      RESOURCE_GROUP: VUL-HIER-JE-RESOURCE-GROUP-IN
+      CONTAINER_APP: ca-dotnovi-lab
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Login to Azure via OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Login to ACR
+        run: az acr login --name "$ACR_NAME"
+
+      - name: Build Docker-image
+        run: docker build -t "$IMAGE" .
+
+      - name: Push Docker-image naar ACR
+        run: docker push "$IMAGE"
+
+      # B.2: werk de bestaande Container App bij naar de nieuwe image.
+      # De revision-suffix zorgt dat elke run een nieuwe revisie maakt,
+      # ook als de tag (v2) hetzelfde blijft.
+      - name: Deploy naar Azure Container Apps
+        run: |
+          az containerapp update \
+            --name "$CONTAINER_APP" \
+            --resource-group "$RESOURCE_GROUP" \
+            --image "$IMAGE" \
+            --revision-suffix "run-${{ github.run_number }}-${{ github.run_attempt }}"
