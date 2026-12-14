@@ -1,0 +1,14 @@
+name: Build and publish Docker-image
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get code
+        uses: actions/checkout@v4
+
+      - name: Workflow test
+        run: echo "Workflow manually started"
