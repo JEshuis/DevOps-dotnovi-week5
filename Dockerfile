@@ -1,4 +1,2 @@
-FROM ubuntu:latest
-LABEL authors="eshuj01"
-
-ENTRYPOINT ["top", "-b"]
+FROM alpine:3.20
+CMD ["echo", "placeholder"]
