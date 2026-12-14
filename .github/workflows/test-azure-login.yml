@@ -18,7 +18,7 @@ jobs:
         run: az account show --query "{name:name, id:id}" -o table
 
       - name: Build Docker-image
-        run: docker build -t <registrynaam>.azurecr.io/dotnovi:v1 .
+        run: docker build -t enterthename.azurecr.io/dotnovi:v1 .
 
       - name: Push Docker-image naar ACR
-        run: docker push <registrynaam>.azurecr.io/dotnovi:v1
+        run: docker push enterthename.azurecr.io/dotnovi:v1
