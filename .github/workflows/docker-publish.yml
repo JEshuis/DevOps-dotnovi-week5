@@ -26,7 +26,7 @@ jobs:
         run: az acr login --name enterthename
 
       - name: Build Docker-image
-        run: docker build -t enterthename.azurecr.io/dotnovi:v1 .
+        run: docker build -t enterthename.azurecr.io/dotnovi:v2 .
 
       - name: Push Docker-image naar ACR
-        run: docker push enterthename.azurecr.io/dotnovi:v1
+        run: docker push enterthename.azurecr.io/dotnovi:v2
